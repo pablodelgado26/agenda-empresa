@@ -441,10 +441,9 @@ const Page = () => {
     try {
       setLoading(true);
       
-      // Corrigir o nextAppointment para evitar problema de fuso horário
       let nextAppointmentFormatted = null;
-      if (nextAppointment) {
-        nextAppointmentFormatted = dayjs(nextAppointment).toISOString();
+      if (nextAppointment && nextAppointment.trim() !== '') {
+        nextAppointmentFormatted = nextAppointment;
       }
       
       // Atualizar cliente na API

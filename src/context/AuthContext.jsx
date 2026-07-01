@@ -6,6 +6,27 @@ import { useRouter } from 'next/navigation';
 
 const AuthContext = createContext();
 
+const getStoredAuthUser = () => {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+
+  const token = window.localStorage.getItem('authToken');
+  const userData = window.localStorage.getItem('userData');
+
+  if (!token || !userData) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(userData);
+  } catch (error) {
+    window.localStorage.removeItem('authToken');
+    window.localStorage.removeItem('userData');
+    return null;
+  }
+};
+
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -15,44 +36,24 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(() => getStoredAuthUser());
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    // Verificar se há um token salvo no localStorage
-    const token = localStorage.getItem('authToken');
-    const userData = localStorage.getItem('userData');
-
-    if (token && userData) {
-      try {
-        setUser(JSON.parse(userData));
-      } catch (error) {
-        console.error('Erro ao parsear dados do usuário:', error);
-        localStorage.removeItem('authToken');
-        localStorage.removeItem('userData');
-      }
-    }
-    
-    setLoading(false);
-  }, []);
-
   const login = (userData, token) => {
-    localStorage.setItem('authToken', token);
-    localStorage.setItem('userData', JSON.stringify(userData));
+    window.localStorage.setItem('authToken', token);
+    window.localStorage.setItem('userData', JSON.stringify(userData));
     setUser(userData);
   };
 
   const logout = () => {
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('userData');
+    window.localStorage.removeItem('authToken');
+    window.localStorage.removeItem('userData');
     setUser(null);
     router.push('/login');
   };
 
-  const isAuthenticated = () => {
-    return !!user && !!localStorage.getItem('authToken');
-  };
+  const isAuthenticated = !!user;
 
   const value = {
     user,
@@ -75,7 +76,7 @@ export const ProtectedRoute = ({ children }) => {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !isAuthenticated()) {
+    if (!loading && !isAuthenticated) {
       router.push('/login');
     }
   }, [loading, isAuthenticated, router]);
@@ -94,7 +95,7 @@ export const ProtectedRoute = ({ children }) => {
     );
   }
 
-  if (!isAuthenticated()) {
+  if (!isAuthenticated) {
     return null;
   }
 

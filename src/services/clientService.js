@@ -181,17 +181,19 @@ export const clientService = {
         throw { error: 'Total de imagens muito grande. Tente usar no máximo 6 fotos ou fotos menores.' };
       }
       
-      const response = await api.put(`/clients/${id}`, {
-        name: clientData.nome || 'Cliente',
-        email: clientData.email || 'nao.informado@email.com',
-        endereco: clientData.endereco || 'Endereço não informado',
-        dataNascimento: clientData.aniversario || '1990-01-01',
-        CPF: clientData.cpf || '000.000.000-00',
-        proximoAgendamento: clientData.nextAppointment || null,
-        descricao: clientData.descricao || 'Descrição não informada',
-        fotoAntes: compressedFotoAntes,
-        fotoDepois: compressedFotoDepois
-      });
+      const payload = {};
+
+      if (clientData.nome?.trim()) payload.name = clientData.nome.trim();
+      if (clientData.email?.trim()) payload.email = clientData.email.trim();
+      if (clientData.endereco?.trim()) payload.endereco = clientData.endereco.trim();
+      if (clientData.aniversario?.trim()) payload.dataNascimento = clientData.aniversario.trim();
+      if (clientData.cpf?.trim()) payload.CPF = clientData.cpf.trim();
+      if (clientData.nextAppointment?.trim()) payload.proximoAgendamento = clientData.nextAppointment.trim();
+      if (clientData.descricao?.trim()) payload.descricao = clientData.descricao.trim();
+      if (compressedFotoAntes.length > 0) payload.fotoAntes = compressedFotoAntes;
+      if (compressedFotoDepois.length > 0) payload.fotoDepois = compressedFotoDepois;
+
+      const response = await api.put(`/clients/${id}`, payload);
       return response.data;
     } catch (error) {
       console.error('Erro ao atualizar cliente:', error);

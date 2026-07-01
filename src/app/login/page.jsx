@@ -20,7 +20,7 @@ const LoginPage = () => {
 
   // Redirecionar se já estiver autenticado
   useEffect(() => {
-    if (isAuthenticated()) {
+    if (isAuthenticated) {
       router.push('/');
     }
   }, [isAuthenticated, router]);
